@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셔틀콕 작전 – 배드민턴 스트로크·복식 전술 게임</title>
+<style>
+:root{
+  --court:#0e6b45; --deep:#084a30; --ink:#06281b; --line:#fff; --shuttle:#ffe14a;
+  --paper:#f7fbf6; --miss:#b3261e; --hit:#0b6b3f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--court);color:var(--line);
+  font:500 20px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;line-height:1.25;font-weight:900;letter-spacing:-.02em}
+h1:focus{outline:none}
+:focus-visible{outline:4px solid var(--shuttle);outline-offset:3px}
+.paper :focus-visible{outline-color:var(--ink)}
+main{max-width:1120px;margin:0 auto;padding:16px 24px 32px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.bar h1{flex:1 1 auto}
+.btn{min-height:52px;padding:8px 22px;border:3px solid var(--line);border-radius:8px;background:transparent;font-weight:800}
+.btn:hover{background:var(--deep)}
+.btn.main{background:var(--shuttle);border-color:var(--shuttle);color:var(--ink)}
+.btn.main:hover{background:#fff;border-color:#fff}
+.paper .btn:not(.main){border-color:var(--ink)}
+.paper .btn:not(.main):hover{background:#dcebdf}
+
+/* 홈 */
+.hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px;margin:8px 0 20px}
+.hero h1{font-size:clamp(46px,7vw,80px);line-height:1.05}
+.hero h1 span{color:var(--shuttle)}
+.hero p{margin-top:14px;font-size:22px;max-width:24em}
+.hero svg{width:100%;height:auto;display:block}
+.level{border:0;padding:0;margin:0 0 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.level legend{float:left;font-weight:800;padding:0}
+.level label{position:relative}
+.level input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.level span{display:block;min-height:52px;padding:8px 22px;border:3px solid #fff;border-radius:8px;font-weight:800}
+.level input:checked+span{background:var(--shuttle);border-color:var(--shuttle);color:var(--ink)}
+.level input:focus-visible+span{outline:4px solid #fff;outline-offset:3px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);border:4px solid #fff}
+.menu button{background:var(--deep);border:0;border-left:4px solid #fff;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.menu button:first-child{border-left:0}
+.menu button:hover{background:#063a26}
+.menu button:focus-visible{outline-offset:-8px}
+.menu svg{width:100%;height:96px}
+.menu strong{font-size:26px;font-weight:900;line-height:1.25}
+
+/* 코트 옆모습 */
+.scene{background:var(--deep);border:4px solid #fff;border-radius:6px;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto;max-height:42vh;overflow:visible}
+svg text{font-family:inherit;font-weight:800;fill:#fff;font-size:20px}
+
+/* 도감 */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.card{min-height:60px;padding:8px 6px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-weight:800;line-height:1.25}
+.card:hover{background:#d9eedd}
+.card[aria-pressed=true]{background:var(--shuttle)}
+.paper{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px 24px}
+.info{margin-top:14px}
+.info-head{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.info-head h2{font-size:32px;font-weight:900;line-height:1.2}
+.info-head p{flex:1 1 300px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 28px;margin:0}
+.facts dt{font-weight:900;font-size:22px;border-top:4px solid var(--court);padding-top:8px}
+.facts dd{margin:4px 0 0}
+
+/* 점수판 */
+.score{display:flex;gap:4px;align-items:stretch}
+.score div{background:var(--ink);padding:4px 16px;text-align:center;min-width:92px;line-height:1.2}
+.score small{display:block;font-size:16px;font-weight:700}
+.score b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.score #flow{white-space:nowrap;letter-spacing:-.12em}
+.score .hot{background:var(--shuttle);color:var(--ink)}
+.clock{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.clock b{min-width:3em;font-size:24px;font-variant-numeric:tabular-nums;text-align:right}
+.say{min-height:1.4em}
+.verdict.soso{color:#7a5200}
+.timer{flex:1;height:14px;background:var(--ink);border-radius:7px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--shuttle);transform-origin:left}
+.ask{font-size:24px;font-weight:800;line-height:1.4;margin-bottom:12px}
+.choices{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+.choices .card{padding:8px 2px}
+.choices.serve{grid-template-columns:1fr 1fr!important}
+.choices.form{grid-template-columns:1fr!important}
+.side .choices{margin:0;grid-template-columns:repeat(2,1fr)}
+.choices .card:disabled{cursor:default;background:#b9d0c1}
+.choices .card.right{background:var(--shuttle)}
+.choices .card.wrong{background:#fff;box-shadow:inset 0 0 0 4px var(--miss);color:var(--miss)}
+.why{margin-top:14px;display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+.why>div{flex:1 1 420px}
+.verdict{font-size:28px;font-weight:900;line-height:1.3;color:var(--hit)}
+.verdict.bad{color:var(--miss)}
+.ready{text-align:center;padding:40px 24px}
+.ready h2{font-size:32px;font-weight:900}
+.ready p{margin:10px auto 20px;max-width:30em}
+
+/* 전술 */
+.board{display:grid;grid-template-columns:minmax(300px,min(46%,calc((100vh - 130px)*.84))) 1fr;gap:24px;align-items:start}
+.top{position:relative;aspect-ratio:520/620;background:var(--deep);border:4px solid #fff;border-radius:6px;overflow:hidden}
+.top svg{position:absolute;inset:0;width:100%;height:100%}
+.spot,.tok{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;min-width:48px;border-radius:50%;padding:0}
+.spot{border:3px dashed #fff;background:rgba(6,40,27,.55);font-weight:800;font-size:18px;line-height:1.1}
+.spot:hover:enabled{background:var(--ink)}
+.spot.open{border-color:var(--shuttle);border-style:solid}
+.spot:disabled{cursor:default}
+.tok{border:4px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:28px;transition:left .45s,top .45s;z-index:2}
+.tok[aria-pressed=true]{background:var(--shuttle);box-shadow:0 0 0 5px #fff}
+.tok:disabled{cursor:default;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .ask{margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.side .why{margin:0}
+.side .why>div{flex-basis:100%}
+.zone{opacity:.28}
+
+/* 결과 */
+.big{font-size:clamp(60px,10vw,96px);font-weight:900;line-height:1;color:var(--shuttle);font-variant-numeric:tabular-nums}
+.big small{font-size:28px;color:#fff}
+.sum{margin:12px 0 20px;font-size:22px}
+.review{margin:20px 0 0}
+.review h2{font-size:28px;font-weight:900}
+.review ul{list-style:none;margin:8px 0 0;padding:0}
+.review li{padding:14px 0;border-top:2px solid #b9d0c1}
+.review strong{font-size:22px}
+
+@media (max-width:820px){
+  main{padding:12px 14px 28px}
+  .hero{grid-template-columns:1fr;gap:8px}
+  .menu{grid-template-columns:1fr}
+  .menu button{border-left:0;border-top:4px solid #fff}
+  .menu button:first-child{border-top:0}
+  .menu svg{display:none}
+  .cards,.choices{grid-template-columns:repeat(3,1fr)}
+  .facts{grid-template-columns:1fr}
+  .board{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .side{display:contents}.side .ask{order:-1}
+  .spot{font-size:16px;white-space:nowrap;letter-spacing:-.05em}
+  .bar .score{order:3}
+  .top{width:100%;max-width:460px;margin:0 auto}
+  .score{width:100%}.score div{flex:1;min-width:0;padding:4px 6px}
+  .ask{font-size:22px}.say{min-height:4.2em;margin-bottom:6px}
+}
+@media (max-width:600px){.scene svg text{font-size:32px}}
+@media (max-width:420px){.score #flow{font-size:23px}.cards,.choices{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.tok{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+"use strict";
+/* ---------- 학습 자료 ---------- */
+const STROKES = {
+  clear:{name:"하이클리어", ms:2200, hit:[110,180], opp:[560],
+    sum:"머리 위에서 쳐서 상대 코트 맨 뒤로 높고 깊게 보낸다.",
+    feat:"셔틀콕이 내 코트 뒤쪽에서 상대 코트 뒤쪽까지 높게 날아가 거의 수직으로 떨어진다.",
+    use:"상대를 뒤로 보내고 자세를 가다듬을 시간을 번다. 뒤로 밀려 자세가 흐트러졌을 때 좋다.",
+    care:"짧으면 상대에게 스매시 기회를 준다. 끝줄 가까이까지 보낸다.",
+    fit:"머리 위로 온 공을 높고 깊게 보내 시간을 벌 때 쓴다"},
+  lift:{name:"언더클리어", ms:2200, hit:[340,265], opp:[470],
+    sum:"네트 앞의 낮은 공을 아래에서 위로 퍼 올려 뒤로 보낸다.",
+    feat:"허리 아래에서 쳐서 상대 키를 넘기고 코트 맨 뒤까지 높이 올라간다.",
+    use:"상대가 드롭이나 헤어핀으로 짧게 놓았을 때, 네트 앞에 붙은 상대를 뒤로 보낸다.",
+    care:"높이 띄우는 공이라 상대가 공격할 수 있다. 치고 나서 바로 수비를 준비한다.",
+    fit:"네트 앞의 낮은 공을 높이 올려 상대를 뒤로 보낼 때 쓴다"},
+  drop:{name:"드롭", ms:1500, hit:[110,180], opp:[620],
+    sum:"스매시와 비슷한 자세에서 힘을 빼 네트 앞에 살짝 떨어뜨린다.",
+    feat:"코트 뒤쪽에서 출발해 네트를 살짝 넘은 뒤 뚝 떨어진다.",
+    use:"상대가 뒤로 물러나 있을 때 앞으로 끌어내어 자세를 무너뜨린다.",
+    care:"높게 넘어가면 네트 앞에서 바로 공격당한다. 칠 때까지 스매시처럼 보이게 한다.",
+    fit:"코트 뒤쪽에서 힘을 빼 상대를 앞으로 끌어낼 때 쓴다"},
+  hair:{name:"헤어핀", ms:1100, hit:[350,245], opp:[610],
+    sum:"네트 앞에서 네트를 스치듯 살짝 넘긴다.",
+    feat:"네트 바로 앞에서 네트 바로 뒤로, 일곱 가지 중 가장 짧게 움직인다.",
+    use:"네트 앞에 짧은 공이 왔고 상대가 뒤에 있을 때, 상대를 앞으로 뛰어오게 만든다.",
+    care:"네트 위로 뜨면 상대가 바로 내려친다. 되도록 높은 곳에서 부드럽게 민다.",
+    fit:"네트 앞의 공을 네트 바로 뒤에 살짝 떨어뜨릴 때 쓴다"},
+  drive:{name:"드라이브", ms:800, hit:[200,215], opp:[665],
+    sum:"네트 높이로 빠르고 평평하게 밀어 친다.",
+    feat:"거의 바닥과 나란히, 네트 바로 위를 빠르게 지나간다.",
+    use:"허리에서 어깨 사이로 온 공을 띄우지 않고 받아칠 때, 특히 복식의 빠른 주고받기에서 쓴다.",
+    care:"빠른 만큼 공도 빨리 돌아온다. 짧게 휘두르고 바로 라켓을 든다.",
+    fit:"네트 높이로 온 공을 띄우지 않고 빠르게 받아칠 때 쓴다"},
+  smash:{name:"스매시", ms:600, hit:[230,150], opp:[600],
+    sum:"높이 뜬 공을 아래로 강하게 내리꽂는다.",
+    feat:"일곱 가지 중 가장 빠르고, 높은 곳에서 바닥을 향해 거의 곧게 내려간다.",
+    use:"공이 높고 짧게 떴을 때 득점을 노린다.",
+    care:"낮은 공이나 자세가 무너진 상태에서 치면 네트에 걸리기 쉽다. 몸보다 앞에서 친다.",
+    fit:"높이 뜬 공을 내리꽂아 득점을 노릴 때 쓴다"}
+};
+STROKES.push={name:"푸시", ms:700, hit:[345,205], opp:[620],
+  sum:"네트 앞에서 네트보다 높은 공을 짧고 빠르게 밀어 넣는다.",
+  feat:"큰 스윙 없이 손목과 손가락으로 눌러, 네트 바로 위에서 상대 코트 중간이나 뒤로 빠르게 내려간다.",
+  use:"상대의 숏서브나 헤어핀이 네트 위로 살짝 떴을 때, 떨어지기 전에 빠르게 다가가 공격한다.",
+  care:"공이 네트보다 낮아졌으면 걸린다. 라켓이나 몸이 네트에 닿지 않게 짧게 친다.",
+  fit:"네트 앞에서 네트보다 높은 공을 밀어 넣을 때 쓴다"};
+STROKES.short={name:"숏서브", ms:1100, hit:[285,250], opp:[640],
+  sum:"네트를 스치듯 낮게 넘겨 앞쪽 서비스 라인 바로 뒤에 떨어뜨린다.",
+  feat:"낮고 짧아서 상대가 내려치기 어렵다. 복식에서 특히 많이 쓴다.",
+  use:"상대가 뒤로 물러나 있을 때, 또는 상대에게 공격 기회를 주고 싶지 않을 때 쓴다.",
+  care:"네트 위로 뜨면 푸시로 공격당한다. 앞쪽 서비스 라인을 넘지 못하면 실점한다.",
+  fit:"낮고 짧게 넣어 공격 기회를 주지 않을 때 쓴다"};
+STROKES.long={name:"롱서브", ms:2200, hit:[285,250], opp:[540],
+  sum:"높고 깊게 올려 상대를 코트 뒤쪽으로 보낸다.",
+  feat:"상대 키를 넘겨 뒤쪽 라인 가까이에 거의 수직으로 떨어진다. 단식에서 많이 쓴다.",
+  use:"상대가 숏서브를 노리고 앞으로 나와 있을 때 머리 위를 넘긴다.",
+  care:"짧으면 바로 스매시를 맞는다. 복식은 뒤쪽 서비스 라인이 단식보다 짧으니 주의한다.",
+  fit:"앞에 나온 상대의 머리 위를 넘길 때 쓴다"};
+const ORDER = ["clear","lift","drop","hair","push","drive","smash"], SERVES=["short","long"];
+
+/* 복식 전술: at = 치는 곳(front/back), role = 공격 대형에서 친 선수가 맡을 자리 */
+const FB={A:"front",B:"back"}, LR={A:"left",B:"right"};
+const TACTIC = {
+ basic:[
+  {start:FB,who:"A",s:"lift",at:"front",a:"def",q:"앞뒤 대형에서 우리 팀이 언더클리어로 높이 올렸다.",why:"상대의 스매시에 대비해 코트를 반씩 나눠 맡는다."},
+  {start:LR,who:"B",s:"smash",at:"back",a:"atk",role:"back",q:"좌우 대형에서 B가 뒤로 들어가 스매시를 쳤다.",why:"친 선수는 뒤에서 다음 공격을 잇고, 파트너는 앞에서 짧게 돌아오는 공을 노린다."},
+  {start:FB,who:"B",s:"clear",at:"back",a:"def",q:"앞뒤 대형에서 뒤에 있던 B가 하이클리어로 높이 보냈다.",why:"공이 떠 있는 동안 상대가 공격을 준비한다. 앞 선수도 물러나 좌우를 나눠 맡는다."},
+  {start:LR,who:"A",s:"drop",at:"back",a:"atk",role:"back",q:"좌우 대형에서 A가 뒤로 들어가 드롭을 떨어뜨렸다.",why:"드롭도 상대가 아래에서 받게 하는 공격이다. 파트너가 앞으로 나가 짧은 공을 압박한다."},
+  {start:FB,who:"A",s:"hair",at:"front",a:"atk",role:"front",q:"앞뒤 대형에서 앞에 있던 A가 헤어핀을 놓았다.",why:"공을 낮게 넘겼으니 공격 대형을 유지한다. 앞 선수가 네트 앞을, 뒤 선수가 높이 올라올 공을 맡는다."},
+  {start:LR,who:"B",s:"lift",at:"mid",a:"def",q:"좌우 대형에서 B가 상대 스매시를 언더클리어로 높이 걷어 올렸다.",why:"상대가 다시 내려칠 수 있다. 좌우 대형을 유지하며 다음 스매시를 준비한다."}
+ ],
+ hard:[
+  {r:"랠리 1",start:LR,who:"B",s:"smash",at:"back",a:"atk",role:"back",q:"좌우 대형이다. 상대가 올린 공을 B가 뒤에서 스매시했다.",why:"내려쳤으니 공격 대형이다. 친 B가 뒤, A가 앞을 맡는다."},
+  {who:"A",s:"lift",at:"front",a:"def",q:"상대가 네트 앞에 짧게 막았다. A가 언더클리어로 높이 올렸다.",why:"공이 떴으니 공격권이 상대에게 넘어간다. 바로 좌우로 벌린다."},
+  {who:"A",s:"drop",at:"back",a:"atk",role:"back",q:"상대가 클리어로 보냈다. 이번에는 A가 뒤에서 드롭을 쳤다.",why:"다시 공격이다. 친 A가 뒤에 남고 B가 앞으로 나가 네트 앞을 압박한다."},
+  {r:"랠리 2",start:FB,who:"B",s:"clear",at:"back",a:"def",q:"앞뒤 대형이다. 뒤의 B가 깊은 공을 하이클리어로 넘겼다.",why:"높이 보냈으니 A가 물러나 B와 좌우를 나눈다."},
+  {who:"A",s:"lift",at:"mid",a:"def",q:"상대가 스매시했다. A가 언더클리어로 다시 깊게 걷어 올렸다.",why:"아직 상대의 공격이 이어진다. 좌우 대형을 그대로 유지한다."},
+  {who:"B",s:"smash",at:"front",a:"atk",role:"front",q:"상대의 드롭이 네트 앞에 높이 떴다. B가 앞으로 뛰어들어 내려쳤다.",why:"앞으로 들어간 B가 그대로 앞을 맡고, A가 뒤를 받친다."},
+  {r:"랠리 3",start:LR,who:"A",s:"drop",at:"back",a:"atk",role:"back",q:"좌우 대형이다. A가 뒤로 들어가 드롭을 떨어뜨렸다.",why:"친 A가 뒤, B가 앞으로 나가는 공격 대형이다."},
+  {who:"B",s:"hair",at:"front",a:"atk",role:"front",q:"상대가 네트 앞에 짧게 받았다. 앞의 B가 헤어핀을 놓았다.",why:"낮은 공으로 압박이 이어진다. 앞뒤 대형을 그대로 유지한다."},
+  {who:"A",s:"clear",at:"back",a:"def",q:"상대가 높이 올렸다. 뒤의 A가 하이클리어로 넘겼다.",why:"내려치지 않고 높이 보냈으니 상대가 공격할 수 있다. 좌우로 벌려 수비한다."}
+ ]
+};
+const SPOTS={front:[260,345,"앞"],back:[260,525,"뒤"],left:[160,435,"왼쪽"],right:[360,435,"오른쪽"]};
+const LINES=`<path d="M78 0V600H442V0M106 0V600M414 0V600M78 318H442M78 82H442M78 555H442M260 318V600M260 0V82" fill="none" stroke="#fff" stroke-width="4"/>
+   <path d="M60 200H460" stroke="#ffe14a" stroke-width="8"/>`;
+const ZONES={def:'<path class="zone" d="M78 200H260V600H78Z" fill="#ffe14a"/><path class="zone" d="M260 200H442V600H260Z" fill="#fff"/>',atk:'<path class="zone" d="M78 200H442V420H78Z" fill="#ffe14a"/><path class="zone" d="M78 420H442V600H78Z" fill="#fff"/>'};
+const FORM={atk:"공격 대형(앞뒤)",def:"수비 대형(좌우)"};
+
+/* ---------- 공통 ---------- */
+const app=document.getElementById("app");
+const $=s=>app.querySelector(s), $$=s=>[...app.querySelectorAll(s)];
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+let level="basic", raf=0, tick=0, game=null;
+const levelName=()=>level==="basic"?"기본":"도전";
+
+function stop(){cancelAnimationFrame(raf);clearInterval(tick);}
+function show(html){stop();app.innerHTML=html;scrollTo(0,0);const h=$("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+  $$("[data-home]").forEach(b=>b.onclick=home);}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* 셔틀콕: 코르크가 오른쪽(진행 방향)을 향한다 */
+const SHUTTLE='<g class="shuttle"><path d="M2-5L-22-13Q-26 0-22 13L2 5Z" fill="#fff" stroke="#06281b" stroke-width="2"/><path d="M0-2L-23-6M0 2L-23 6" stroke="#06281b" stroke-width="1.5"/><circle cx="5" r="7.5" fill="#ffe14a" stroke="#06281b" stroke-width="2"/></g>';
+
+function fly(path,g,ms,scale,done,upto=1,frame){
+  cancelAnimationFrame(raf);
+  const L=path.getTotalLength()*upto;
+  const put=t=>{const p=path.getPointAtLength(L*t),d=t<.99?1:-1,q=path.getPointAtLength(L*Math.min(1,Math.max(0,t+.01*d)));
+    const ang=Math.atan2((q.y-p.y)*d,(q.x-p.x)*d)*180/Math.PI;
+    g.setAttribute("transform",`translate(${p.x} ${p.y}) rotate(${ang}) scale(${scale?scale(t):1})`);
+    path.style.strokeDasharray=`${L*t} ${L/upto+9}`;if(frame)frame(t);};
+  if(calm.matches){put(1);if(done)done();return;}
+  let t0=0;put(0);
+  const step=n=>{t0=t0||n;const t=Math.min(1,(n-t0)/ms);put(t);if(t<1)raf=requestAnimationFrame(step);else if(done)done();};
+  raf=requestAnimationFrame(step);
+}
+
+/* ---------- 옆에서 본 코트 ---------- */
+function track(s,[x,y]){
+  if(s==="clear")return`M${x} ${y}C${x+150}-20 690-20 715 292`;
+  if(s==="lift")return`M${x} ${y}C${x+90}-60 700-20 715 292`;
+  if(s==="drop")return`M${x} ${y}C${x+150} ${y-50} 400 150 470 292`;
+  if(s==="hair")return`M${x} ${y}C375 185 425 185 440 292`;
+  if(s==="drive")return`M${x} ${y}C${x+130} ${y-16} ${x+320} ${y-14} ${Math.min(x+470,690)} ${y+18}`;
+  if(s==="push")return`M${x} ${y}C${x+85} ${y+3} ${x+215} ${y+35} ${x+305} 292`;
+  if(s==="short")return`M${x} ${y}C370 185 440 180 520 292`;
+  if(s==="long")return`M${x} ${y}C${x+60}-50 690-20 705 292`;
+  const end=x+(292-y)*(400-x)/(205-y);
+  return`M${x} ${y}L${Math.min(735,end)} 292`;
+}
+function person(x,color,hand,dir){
+  // hand: 라켓이 닿는 지점
+  const sx=x+4*dir, sy=240, [hx,hy]=hand, mx=sx+(hx-sx)*.42, my=sy+(hy-sy)*.42;
+  return`<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M${x-15*dir} 298L${x-9*dir} 279L${x} 264L${x+13*dir} 280L${x+17*dir} 298" stroke="#06281b" stroke-width="9"/>
+  <path d="M${x} 264L${x+2*dir} 240" stroke="${color}" stroke-width="19"/>
+  <path d="M${sx} ${sy}L${mx} ${my}" stroke="#f0c8a0" stroke-width="8"/>
+  <path d="M${mx} ${my}L${hx} ${hy}" stroke="#fff" stroke-width="3"/>
+  <ellipse cx="${hx}" cy="${hy}" rx="10" ry="15" transform="rotate(${Math.atan2(hy-my,hx-mx)*180/Math.PI+90} ${hx} ${hy})" stroke="#fff" stroke-width="3" fill="rgba(255,255,255,.25)"/>
+  <circle cx="${x+3*dir}" cy="219" r="11" fill="#f0c8a0" stroke="#06281b" stroke-width="3"/></g>`;
+}
+const COURT=`<rect x="-800" y="300" width="2400" height="40" fill="#0e6b45"/>
+  <path d="M60 300H740M60 294V306M740 294V306M300 296V304M500 296V304" stroke="#fff" stroke-width="4"/>
+  <path d="M400 300V221" stroke="#fff" stroke-width="5"/>
+  <path d="M400 224V262" stroke="#ffe14a" stroke-width="7" stroke-dasharray="3 3"/>`;
+function sideCourt({hit,opp,path}){
+  const [x,y]=hit, me=x-(y>200?46:22);
+  let o="";
+  opp.forEach(p=>o+=person(p,"#ff9d5c",[p-26,214],-1));
+  const mid=opp[0];
+  return`<svg viewBox="0 0 800 340" role="img" aria-label="옆에서 본 코트. 왼쪽이 나, 오른쪽이 상대">${COURT}
+  ${o}${person(me,"#ffffff",[x-4,y],1)}
+  <text x="${Math.max(40,me)}" y="328" text-anchor="middle">나</text>
+  <text x="${mid}" y="328" text-anchor="middle">상대</text>
+  <path class="track" d="${path}" fill="none" stroke="#ffe14a" stroke-width="5" stroke-linecap="round"/>${SHUTTLE}</svg>`;
+}
+
+/* ---------- 홈 ---------- */
+function home(){
+  game=null;
+  show(`<section class="hero"><div><h1>셔틀콕 <span>작전</span></h1><p>언제 어떤 스트로크를 칠까? 치고 나면 어디에 설까? 게임으로 익혀 보자.</p></div>
+  <svg viewBox="0 0 520 260" aria-hidden="true"><path d="M20 236H500M260 236V160" stroke="#fff" stroke-width="6"/><path d="M260 164V200" stroke="#ffe14a" stroke-width="8" stroke-dasharray="3 3"/>
+  <g fill="none" stroke="#fff" stroke-width="3" opacity=".5"><path d="M60 130C160 80 260 100 310 232"/><path d="M60 130C190 122 330 126 460 150"/><path d="M130 100L440 232"/></g>
+  <path class="track" d="M60 130C160-30 440-40 478 228" fill="none" stroke="#ffe14a" stroke-width="6" stroke-linecap="round"/>${SHUTTLE}</svg></section>
+  <fieldset class="level"><legend>게임 난이도</legend>
+   <label><input type="radio" name="lv" value="basic" ${level==="basic"?"checked":""}><span>기본</span></label>
+   <label><input type="radio" name="lv" value="hard" ${level==="hard"?"checked":""}><span>도전</span></label><p id="lvtext"></p></fieldset>
+  <nav class="menu" aria-label="메뉴">
+   <button data-go="guide"><svg viewBox="0 0 300 96" aria-hidden="true"><path d="M10 90H290M150 90V62" stroke="#fff" stroke-width="4"/><path d="M30 60C90-10 250-20 275 86" fill="none" stroke="#ffe14a" stroke-width="5"/></svg><strong>스트로크 도감</strong><span>7가지 스트로크와 2가지 서브를 본다</span></button>
+   <button data-go="rally"><svg viewBox="0 0 300 96" aria-hidden="true"><path d="M10 90H290M150 90V62" stroke="#fff" stroke-width="4"/><path d="M80 18L245 86" stroke="#ffe14a" stroke-width="5"/><circle cx="80" cy="18" r="8" fill="#fff"/></svg><strong>단식 11점 랠리</strong><span>서브부터 스매시까지 직접 골라 겨룬다</span></button>
+   <button data-go="tactic"><svg viewBox="0 0 300 96" aria-hidden="true"><path d="M50 6H250V90H50ZM150 6V90" fill="none" stroke="#fff" stroke-width="4"/><path d="M150 26Q105 26 100 48M150 72Q195 72 200 50" fill="none" stroke="#ffe14a" stroke-width="5"/><circle cx="100" cy="56" r="11" fill="#ffe14a"/><circle cx="200" cy="42" r="11" fill="#ffe14a"/></svg><strong>복식 전술 게임</strong><span>친 공에 맞춰 두 선수의 자리를 바꾼다</span></button>
+   <button data-go="dbl"><svg viewBox="0 0 300 96" aria-hidden="true"><path d="M50 6H250V90H50ZM150 6V90" fill="none" stroke="#fff" stroke-width="4"/><path d="M82 48L215 28" stroke="#ffe14a" stroke-width="5"/><circle cx="78" cy="48" r="11" fill="#fff"/><circle cx="128" cy="48" r="11" fill="#fff"/><circle cx="200" cy="66" r="11" fill="#ff9d5c"/><circle cx="222" cy="26" r="11" fill="#ff9d5c"/></svg><strong>복식 11점 랠리</strong><span>스트로크와 로테이션을 함께 골라 이긴다</span></button>
+  </nav>`);
+  const txt=()=>$("#lvtext").textContent=level==="basic"?"시간제한 없이 차근차근":"한 번에 30초씩, 더 긴 랠리와 어려운 전술";
+  txt();
+  $$("[name=lv]").forEach(r=>r.onchange=()=>{level=r.value;txt();});
+  $$("[data-go]").forEach(b=>b.onclick=()=>({guide,rally:rallyStart,tactic:tacticStart,dbl:dblStart})[b.dataset.go]());
+  fly($(".track"),$(".shuttle"),2200);
+}
+
+/* ---------- 1. 도감 ---------- */
+function guide(pick){
+  pick=STROKES[pick]?pick:"clear";
+  show(`<div class="bar"><h1>스트로크 도감</h1><button class="btn" data-home>홈으로</button></div>
+  <div class="cards">${[...ORDER,...SERVES].map(k=>`<button class="card" data-k="${k}">${STROKES[k].name}</button>`).join("")}</div>
+  <div class="scene"></div><section class="paper info" aria-live="polite"></section>`);
+  const draw=k=>{const s=STROKES[k];
+    $$(".card").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));
+    $(".scene").innerHTML=sideCourt({hit:s.hit,opp:s.opp,path:track(k,s.hit)});
+    $(".info").innerHTML=`<div class="info-head"><h2>${s.name}</h2><p>${s.sum}</p><button class="btn" id="again">궤적 다시 보기</button></div>
+     <dl class="facts"><div><dt>특징</dt><dd>${s.feat}</dd></div><div><dt>쓰는 상황</dt><dd>${s.use}</dd></div><div><dt>주의점</dt><dd>${s.care}</dd></div></dl>`;
+    const go=()=>fly($(".track"),$(".shuttle"),s.ms);
+    $("#again").onclick=go;go();};
+  $$(".card").forEach(c=>c.onclick=()=>draw(c.dataset.k));
+  draw(pick);
+}
+
+/* ---------- 점수 ---------- */
+function newGame(list){game={list,i:0,score:0,streak:0,right:0,miss:[]};}
+function scoreHTML(){const g=game;return`<div class="score"><div><small>문제</small><b>${g.i+1}/${g.list.length}</b></div><div><small>점수</small><b id="pts">${g.score}</b></div><div id="stk" class="${g.streak>=3?"hot":""}"><small>연속 정답</small><b>${g.streak}</b></div></div>`;}
+function mark(ok,miss){const g=game;
+  if(ok){g.right++;g.streak++;g.score+=10;}else{g.streak=0;g.miss.push(miss);}
+  $("#pts").textContent=g.score;const s=$("#stk");s.className=g.streak>=3?"hot":"";s.querySelector("b").textContent=g.streak;}
+function nextLabel(){return game.i+1<game.list.length?"다음 문제":"결과 보기";}
+
+/* ---------- 2. 단식 11점 랠리 ---------- */
+/* 내게 온 공: deep 뒤쪽 높은 공, chance 짧게 뜬 공, low 네트 앞 낮은 공, net 네트 앞에 뜬 공, flat 네트 높이의 빠른 공 */
+const BALL={deep:[115,178,"높은 공"],chance:[260,143,"높은 공"],low:[342,268,"낮은 공"],flat:[212,222,"네트 높이"],net:[345,205,"네트보다 높은 공"]};
+/* 상대 서브가 떨어지는 곳(앞쪽 서비스 라인 뒤) */
+const SERVED={low:[298,262,"낮은 공"],net:[318,202,"네트보다 높은 공"]};
+const SERVEX={front:530,back:660};
+const SERVET={front:"상대가 앞쪽 서비스 라인에 바짝 붙어 있다.",back:"상대가 뒤쪽으로 물러나 있다."};
+const oppText=(b,o)=>b==="serve"?SERVET[o]:OPPT[o];
+const OPPX={front:455,mid:570,back:680};
+const OPPT={front:"상대는 네트 앞에 있다.",mid:"상대는 코트 가운데에 있다.",back:"상대는 코트 뒤쪽에 있다."};
+const GOAL=11;
+
+function bestOf(b,o){return b==="serve"?(o==="front"?"long":"short"):b==="net"?"push":b==="chance"?"smash":b==="flat"?"drive":b==="deep"?(o==="back"?"drop":"clear"):(o==="back"?"hair":"lift");}
+const BESTWHY={
+  serve:o=>o==="front"?"상대가 앞에 붙어 숏서브를 노린다. 머리 위를 넘겨 뒤로 보낸다.":"상대가 뒤에 있어 앞이 비었다. 낮고 짧게 넣으면 내려치지 못한다.",
+  net:()=>"네트 앞에 뜬 공은 떨어지기 전에 짧게 밀어 넣는 푸시가 가장 빠른 공격이다.",
+  chance:()=>"높고 짧게 뜬 공은 가파르게 내리꽂을 수 있는 득점 기회다.",
+  flat:()=>"네트 높이의 빠른 공은 평평하게 밀어 쳐야 공격 기회를 주지 않는다.",
+  deep:o=>o==="back"?"상대가 뒤에 있어 네트 앞이 비었다. 짧게 떨어뜨리면 멀리 뛰어와야 한다.":o==="front"?"상대가 앞에 있어 뒤가 비었다. 머리 위로 넘겨 맨 뒤로 보낸다.":"높고 깊게 보내면 상대를 뒤로 밀고 내 자리로 돌아올 시간을 번다.",
+  low:o=>o==="back"?"상대가 뒤에 있으니 네트 바로 뒤에 살짝 놓으면 따라오기 어렵다.":o==="front"?"상대가 네트 앞을 지키고 있다. 키를 넘겨 뒤로 보내야 안전하다.":"낮은 공은 높이 올려 상대를 뒤로 밀면 안전하게 이어 갈 수 있다."
+};
+/* 결과: g = good(좋은 선택) / ok(랠리는 이어짐) / bad(실점), fail = net(네트에 걸림) / kill(상대가 내려침) */
+function judge(b,o,s){
+  if(s===bestOf(b,o))return{g:"good",why:BESTWHY[b](o)};
+  const ok=why=>({g:"ok",why}),net=why=>({g:"bad",fail:"net",why}),kill=why=>({g:"bad",fail:"kill",why});
+  if(b==="serve")return s==="short"?kill("상대가 앞에 붙어 있어 짧은 서브는 바로 푸시로 공격당한다."):ok("상대가 이미 뒤에 있어 높은 서브를 편하게 공격한다. 빈 앞쪽에 짧게 넣어 보자.");
+  if(b==="net"){
+    if(s==="smash")return net("네트에 너무 가까워 크게 휘두르면 네트에 걸리거나 라켓이 닿는다. 짧게 밀어 넣는다.");
+    if(s==="clear"||s==="drop")return kill(`${josa(STROKES[s].name,"은","는")} 코트 뒤쪽에서 머리 위로 치는 기술이다. 네트 앞에서 어중간하게 뜨면 공격당한다.`);
+    return ok("랠리는 이어지지만 공격 기회를 보냈다. 네트보다 높은 공은 푸시로 밀어 넣자.");
+  }
+  if(s==="push"){
+    if(b==="chance")return ok("넘어갔지만 네트에서 먼 높은 공은 스매시로 더 강하게 칠 수 있다.");
+    if(b==="deep")return kill("푸시는 네트 앞에서 짧게 미는 기술이다. 코트 뒤에서는 힘이 부족해 공이 짧게 뜬다.");
+    return net(b==="low"?"네트보다 낮은 공을 밀면 네트에 걸린다.":"네트에서 멀고 높이도 낮다. 짧게 미는 푸시로는 네트를 넘기 어렵다.");
+  }
+  if(b==="chance"){
+    if(s==="lift")return kill("높은 공이 아래로 내려올 때까지 기다리면 늦는다. 기회를 상대에게 넘겨준다.");
+    if(s==="hair")return kill("헤어핀은 네트 바로 앞에서 치는 기술이다. 여기서는 공이 떠서 상대가 내려친다.");
+    return ok("공은 넘어갔지만 득점 기회를 그냥 보냈다. 짧게 뜬 공은 스매시로 노리자.");
+  }
+  if(b==="deep"){
+    if(s==="lift")return kill("머리 위로 온 공을 아래까지 기다려 치면 멀리 보내기 어렵다. 짧게 떠서 공격당한다.");
+    if(s==="hair")return net("헤어핀은 네트 앞에서 치는 기술이다. 코트 뒤에서는 네트를 넘기기 어렵다.");
+    if(s==="drive")return kill("뒤쪽의 높은 공을 평평하게 보내면 상대가 중간에서 가로챈다.");
+    if(s==="drop")return o==="front"?kill("상대가 네트 앞에 있는데 짧게 놓으면 바로 내려친다."):ok("나쁘지 않지만 가운데의 상대는 금방 앞으로 나온다. 뒤로 밀면 더 유리하다.");
+    if(s==="smash")return ok("너무 뒤에서 친 스매시는 힘이 떨어져 상대가 받아 낸다.");
+    return ok("안전하지만 상대가 이미 뒤에 있어 흔들리지 않는다. 비어 있는 앞쪽을 보자.");
+  }
+  if(b==="low"){
+    if(s==="smash")return net("네트보다 낮은 공을 내려치면 네트에 걸린다.");
+    if(s==="drive")return net("바닥에 가까운 공을 평평하게 치면 네트를 넘지 못한다.");
+    if(s==="clear")return net("하이클리어는 머리 위에서 치는 기술이다. 네트 앞 낮은 공에는 언더클리어를 쓴다.");
+    if(s==="drop")return net("드롭은 머리 위에서 떨어뜨리는 기술이다. 네트 앞 낮은 공은 헤어핀이나 언더클리어로 받는다.");
+    if(s==="hair")return o==="front"?kill("네트 앞에서 기다리던 상대가 바로 내려친다."):ok("짧게 잘 넘겼지만 가운데의 상대가 따라올 수 있다.");
+    return ok("안전하게 올렸지만 상대가 이미 뒤에 있다. 비어 있는 앞쪽도 노려 보자.");
+  }
+  if(s==="smash")return net("공이 충분히 높지 않다. 내려치면 네트에 걸린다.");
+  if(s==="clear")return kill("머리 위로 온 공이 아니어서 높고 깊게 보내기 어렵다. 어중간하게 떠서 공격당한다.");
+  if(s==="hair")return kill("네트에서 떨어진 곳이라 살짝 넘기기 어렵다. 공이 떠서 상대가 내려친다.");
+  if(s==="drop")return o==="back"?ok("힘을 빼 짧게 넘겼다. 위험하지만 상대가 뒤에 있어 랠리가 이어진다."):kill("상대가 가까이 있어 짧고 느린 공은 바로 공격당한다.");
+  return ok("높이 올려 막았지만 상대에게 공격할 기회를 준다.");
+}
+const pick=(...a)=>a[Math.floor(Math.random()*a.length)];
+/* 상대의 다음 공: s 상대가 친 기술, b 내게 오는 공, o 친 뒤의 상대 위치 */
+function reply(s){
+  const r=Math.random();
+  if(s==="clear"||s==="lift")return r<.3?{s:"clear",b:"deep",o:pick("mid","back"),t:"상대가 하이클리어로 뒤쪽 깊이 보냈다."}
+    :r<.65?{s:"drop",b:"low",o:pick("back","back","mid"),t:"상대가 드롭으로 네트 앞에 짧게 떨어뜨렸다."}
+    :{s:"smash",b:"flat",o:"mid",t:"상대가 스매시했다. 공이 네트 높이로 빠르게 온다."};
+  if(s==="drop"||s==="hair"||s==="short")return r<.6?{s:"lift",b:"deep",o:pick("front","mid"),t:"상대가 언더클리어로 뒤쪽 깊이 올렸다."}
+    :r<.82?{s:"hair",b:"low",o:"front",t:"상대가 헤어핀으로 짧게 놓았다."}
+    :{s:"hair",b:"net",o:"front",t:"상대의 헤어핀이 네트 위로 살짝 떴다."};
+  if(s==="drive")return r<.55?{s:"drive",b:"flat",o:"mid",t:"상대도 드라이브로 빠르게 받아쳤다."}
+    :r<.82?{s:"block",b:"low",o:pick("mid","back"),t:"상대가 힘을 빼 네트 앞에 짧게 막았다."}
+    :{s:"block",b:"net",o:"mid",t:"상대가 짧게 막은 공이 네트 위로 떴다."};
+  return r<.5?{s:"block",b:"low",o:"back",t:"상대가 뒤에서 겨우 막아 공이 네트 앞에 짧게 왔다."}
+    :{s:"lift",b:"deep",o:"mid",t:"상대가 막아 뒤쪽 깊이 올렸다."};
+}
+/* 상대가 친 공의 궤적 */
+function oppTrack(s,[x,y],[a,b]){
+  const d=a-x;
+  if(s==="weak")return`M${x} ${y}C${x+d*.25} 5 ${a-d*.1} 15 ${a} ${b}`;
+  if(s==="clear"||s==="lift")return`M${x} ${y}C${x+d*.25}-20 ${a}-5 ${a} ${b}`;
+  if(s==="serve")return b>200?`M${x} ${y}C450 185 395 185 ${a} ${b}`:`M${x} ${y}C${x+d*.25}-30 ${a}-5 ${a} ${b}`;
+  if(s==="drop"||s==="block")return`M${x} ${y}C${x+d*.4} 130 400 150 ${a} ${b}`;
+  if(s==="hair")return`M${x} ${y}C425 182 375 182 ${a} ${b}`;
+  if(s==="drive")return`M${x} ${y}C${x+d*.33} 196 ${x+d*.66} 196 ${a} ${b}`;
+  return`M${x} ${y}L${a} ${b}`;
+}
+function myTrack(s,h){return s==="smash"&&h[1]>170?`M${h[0]} ${h[1]}C300 184 430 203 690 292`:track(s,h);}
+/* 상대가 공을 받는 지점(궤적 길이의 비율) */
+function meet(path,s){
+  if(s==="drive")return 1;
+  const Y=s==="clear"||s==="lift"||s==="long"?178:s==="smash"||s==="push"||s==="short"?250:262,L=path.getTotalLength();
+  for(let i=100;i<=200;i++)if(path.getPointAtLength(L*i/200).y>=Y)return i/200;
+  return 1;
+}
+
+let M=null;
+/* 받침에 맞는 조사: 드롭으로, 스매시로 */
+const josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
+const scoreBar=()=>'<div class="score"><div id="sm"><small>나</small><b>0</b></div><div id="so"><small>상대</small><b>0</b></div><div><small>공격 흐름</small><b id="flow"></b></div></div>';
+function rallyStart(){
+  if(level==="basic")return rallyMatch();
+  ready("단식 11점 랠리 · 도전","서브부터 직접 고르고, 공 하나에 30초씩 생각할 수 있다. 상대 위치는 글로 알려 주지 않으니 그림에서 직접 찾자. 11점을 먼저 얻으면 이긴다.",rallyMatch);
+}
+function rallyMatch(){
+  M={me:0,op:0,rally:0,mine:true,shots:0,best:0,total:0,long:0,miss:[]};
+  show(`<div class="bar"><h1>단식 11점 랠리</h1>${scoreBar()}<button class="btn" data-home>홈으로</button></div>
+  ${level==="hard"?TIMER:""}
+  <p class="ask say" id="say" aria-live="polite"></p>
+  <div class="scene"><svg viewBox="0 0 800 340" role="img" aria-label="옆에서 본 코트. 왼쪽이 나, 오른쪽이 상대">${COURT}<g id="po"></g><g id="pm"></g><text id="tm" y="328" text-anchor="middle">나</text><text id="to" y="328" text-anchor="middle">상대</text><g id="tag"></g><path class="track" fill="none" stroke="#ffe14a" stroke-width="5" stroke-linecap="round"/>${SHUTTLE}</svg></div>
+  <div class="choices"></div>
+  <div id="fb" aria-live="polite"></div>`);
+  M.mx=215;M.ox=520;
+  serve();
+}
+const rest=(x,d)=>[x+26*d,214], mix=(a,b,t)=>a+(b-a)*t, body=(p,d)=>p[0]-d*(p[1]>200?46:22);
+/* 공이 나는 동안 두 선수를 움직인다. by: 1 내가 침, -1 상대가 침 */
+function flight(d,ms,by,{upto=1,to,wait,catchIt=true},done){
+  const path=$(".track");path.setAttribute("d",d);path.style.strokeDasharray="";
+  const cut=typeof upto==="function"?upto(path):upto,L=path.getTotalLength();
+  const a=path.getPointAtLength(0),z=path.getPointAtLength(L*cut),A=[a.x,a.y],Z=[z.x,z.y];
+  const hx=M[by>0?"mx":"ox"], rx=M[by>0?"ox":"mx"], rd=-by;
+  const goal=catchIt?body(Z,rd):mix(rx,body(Z,rd),.45);
+  const frame=t=>{
+    const h=mix(hx,to,t),r=mix(rx,goal,Math.min(1,t*1.15));
+    const k=Math.min(1,t*4),c=catchIt?Math.max(0,(t-.7)/.3):0,R0=rest(h,by),R1=rest(r,rd);
+    const hh=[mix(A[0],R0[0],k),mix(A[1],R0[1],k)],rh=[mix(R1[0],Z[0],c),mix(R1[1],Z[1],c)];
+    by>0?pose(h,hh,r,rh):pose(r,rh,h,hh);
+  };
+  $("#tag").innerHTML="";
+  fly(path,$(".shuttle"),ms,null,()=>{M[by>0?"mx":"ox"]=to;M[by>0?"ox":"mx"]=goal;done(Z);},cut,frame);
+}
+function pose(mx,mh,ox,oh){
+  $("#pm").innerHTML=person(mx,"#ffffff",mh,1);$("#po").innerHTML=person(ox,"#ff9d5c",oh,-1);
+  $("#tm").setAttribute("x",mx);$("#to").setAttribute("x",ox);
+}
+function board(){
+  $("#sm b").textContent=M.me;$("#so b").textContent=M.op;
+  $("#flow").textContent="●".repeat(Math.min(M.flow,M.goal))+"○".repeat(Math.max(0,M.goal-M.flow));
+}
+function lock(on){M.open=!on;$$(".choices .card").forEach(b=>{b.disabled=on;if(!on){b.className="card";b.textContent=STROKES[b.dataset.k].name;}});}
+function buttons(list,act){
+  const c=$(".choices");c.classList.remove("form");c.classList.toggle("serve",list===SERVES);
+  c.innerHTML=list.map(k=>`<button class="card" data-k="${k}">${STROKES[k].name}</button>`).join("");
+  $$(".choices .card").forEach(b=>b.onclick=()=>act(b.dataset.k));
+}
+/* 서브와 서브 받기를 고루 연습하도록 번갈아 서브한다. 첫 서브는 나 */
+function serve(){
+  const first=level==="basic"&&M.rally===0;
+  M.rally++;M.shots=0;M.flow=0;M.goal=first?1:(level==="basic"?2:pick(2,3))+(M.mine?1:0);
+  $("#fb").innerHTML="";$("#tag").innerHTML="";board();
+  if(M.mine){
+    M.b="serve";M.o=first?"front":pick("front","back");M.p=STROKES.short.hit;M.t="내 서브 차례다.";
+    M.mx=body(M.p,1);M.ox=SERVEX[M.o];
+    pose(M.mx,M.p,M.ox,rest(M.ox,-1));
+    $(".shuttle").setAttribute("transform",`translate(${M.p}) rotate(-30)`);
+    buttons(SERVES,shot);return turn();
+  }
+  M.b=pick("deep","deep","low","low","net","chance");M.o="mid";M.p=SERVED[M.b]||BALL[M.b];
+  M.mx=215;M.ox=561;buttons(ORDER,shot);lock(true);
+  M.t={deep:"상대가 롱서브를 뒤쪽 깊이 보냈다.",chance:"상대의 롱서브가 짧아 가운데에 높이 떴다.",low:"상대가 숏서브를 낮고 정확하게 넣었다.",net:"상대의 숏서브가 네트 위로 떴다."}[M.b];
+  $("#say").textContent=`랠리 ${M.rally}. 상대가 서브한다. 숏서브일까, 롱서브일까?`;
+  flight(oppTrack("serve",[515,250],M.p),M.p[1]>195?1000:1500,-1,{to:OPPX.mid},turn);
+}
+function turn(){
+  const [x,y,n]=M.p,sv=M.b==="serve";
+  $("#say").textContent=`${M.t} ${level==="basic"?oppText(M.b,M.o)+" ":""}${sv?"어떤 서브를 넣을까?":"무엇으로 칠까?"}`;
+  if(!sv)$("#tag").innerHTML=`<path d="M${x} ${y+16}V298" stroke="#ffe14a" stroke-width="3" stroke-dasharray="6 6"/><text x="${x}" y="${Math.min(y-28,190)}" text-anchor="middle" style="fill:#ffe14a">${n}</text>`;
+  $(".track").setAttribute("d","");
+  lock(false);
+  if(document.activeElement===document.body)($(`.choices [data-k=${M.last}]`)||$(".choices .card")).focus({preventScroll:true});
+  if(level==="hard")countdown(()=>shot(null));
+}
+function shot(s){
+  if(!M.open)return;clearInterval(tick);lock(true);
+  const {b,o}=M,best=bestOf(b,o),hit=M.p.slice(0,2),st=STROKES[s];
+  M.last=s;M.shots++;M.total++;M.long=Math.max(M.long,M.shots);
+  const right=$(`.choices [data-k=${best}]`),mine=s&&$(`.choices [data-k=${s}]`);
+  if(!s){right.classList.add("right");return point(false,"시간 종료","30초 안에 치지 못했다.",null);}
+  const j=judge(b,o,s);
+  if(j.g==="bad"){
+    mine.classList.add("wrong");mine.textContent="× "+st.name;right.classList.add("right");right.textContent="○ "+STROKES[best].name;
+    $("#say").textContent=`${st.name}! …`;
+    const lose=()=>point(false,`${st.name}, 아쉬운 선택`,j.why,s);
+    if(j.fail==="net")return flight(`M${hit}Q${(hit[0]+394)/2} ${Math.min(hit[1],240)-12} 393 246L388 292`,900,1,{to:M.mx,catchIt:false},lose);
+    return flight(b==="serve"?`M${hit}C370 185 410 165 450 168`:`M${hit}C${hit[0]+80} 70 420 60 470 150`,b==="serve"?700:1100,1,{to:215},Z=>flight(`M${Z}L270 292`,450,-1,{to:OPPX.front,catchIt:false},lose));
+  }
+  const good=j.g==="good";
+  mine.classList.add("right");mine.textContent=(good?"○ ":"△ ")+st.name;
+  if(good){M.best++;M.flow++;}
+  board();
+  const far=(b==="deep"||b==="low")&&o!=="mid";
+  const win=good&&(b==="chance"||(far||b==="net")&&M.flow>=M.goal);
+  $("#say").textContent=`${st.name}!`;
+  $("#fb").innerHTML=`<section class="paper why"><div><p class="verdict ${good?"":"soso"}">${good?"○ 좋은 선택!":"△ 랠리는 이어진다"}</p><p>${j.why}</p></div></section>`;
+  const d=myTrack(s,hit),ms=Math.max(500,st.ms*.65);
+  if(win)return flight(d,ms,1,{to:Math.min(M.mx+20,300),catchIt:false},()=>point(true,`${st.name} 득점!`,j.why+(far?" 상대가 따라오지 못했다.":""),s));
+  flight(d,ms,1,{to:215,upto:p=>meet(p,s)},Z=>{
+    const r=good&&M.flow>=M.goal?(Z[0]<530&&Math.random()<.5?{s:"hair",b:"net",o:"mid",t:"상대가 밀렸다! 공이 네트 위로 떴다."}:{s:"weak",b:"chance",o:"mid",t:"상대가 밀렸다! 공이 짧고 높게 떴다."})
+      :s==="long"?(good?pick({s:"clear",b:"deep",o:"back",t:"뒤로 밀린 상대가 하이클리어로 받았다."},{s:"drop",b:"low",o:"back",t:"뒤로 밀린 상대가 드롭으로 짧게 놓았다."})
+        :{s:"smash",b:"flat",o:"mid",t:"상대가 롱서브를 스매시했다. 공이 네트 높이로 빠르게 온다."}):reply(s);
+    if(b==="serve"){buttons(ORDER,shot);lock(true);}
+    M.b=r.b;M.o=r.o;M.p=BALL[r.b];M.t=r.t;$("#say").textContent=r.t;
+    flight(oppTrack(r.s,Z,BALL[r.b]),{weak:1300,clear:1400,lift:1400,drop:1100,block:900,hair:900,drive:700,smash:550}[r.s],-1,{to:OPPX[r.o]},turn);
+  });
+}
+function point(won,title,why,s){
+  const best=bestOf(M.b,M.o),w=BESTWHY[M.b](M.o);
+  finish(won,title,why,won?null:{title:`${s?STROKES[s].name:"시간 종료"} → ${STROKES[best].name}`,q:`${M.t} ${oppText(M.b,M.o)}`,why:w,k:best,better:STROKES[best].name});
+}
+function finish(won,title,why,miss){
+  M.mine=!M.mine;
+  if(won)M.me++;else{M.op++;M.miss.push(miss);}
+  board();$("#"+(won?"sm":"so")).classList.add("hot");
+  const end=Math.max(M.me,M.op)>=GOAL;
+  $("#say").textContent=`${won?"득점":"실점"}! ${M.me} 대 ${M.op}`;
+  $("#fb").innerHTML=`<section class="paper why"><div><p class="verdict ${won?"":"bad"}">${won?"○":"×"} ${title}</p><p>${why}</p>${won?"":`<p><b>더 좋은 선택: ${miss.better}.</b> ${miss.why}</p>`}</div><button class="btn main" id="next">${end?"경기 결과 보기":"다음 랠리"}</button></section>`;
+  $("#next").onclick=()=>{$("#sm").className=$("#so").className="";scrollTo(0,0);end?matchResult():M.dbl?dblServe():serve();};
+  $("#next").focus({preventScroll:true});
+  $("#fb").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"});
+}
+function matchResult(){
+  const won=M.me>M.op,rate=Math.round(M.best/M.total*100),seen=new Set();
+  const miss=M.miss.filter(m=>{const k=m.title+m.q;return !seen.has(k)&&seen.add(k);});
+  show(`<h1>${won?"승리! 11점을 먼저 얻었다":"아쉬운 패배. 다시 도전하자"}</h1>
+  <p class="big">${M.me} : ${M.op}</p><p class="sum">${M.dbl?"복식":"단식"} ${levelName()} · 좋은 선택 ${rate}% (${M.total}번 중 ${M.best}번) · 한 랠리에서 가장 많이 친 횟수 ${M.long}번</p>
+  <div class="row"><button class="btn main" id="retry">다시 경기하기</button><button class="btn" data-home>홈으로</button></div>${reviewHTML("실점한 상황 복습",miss)}`);
+  $("#retry").onclick=M.dbl?dblStart:rallyStart;reviewLinks();
+}
+function reviewHTML(title,list){return list.length?`<section class="paper review"><h2>${title}</h2><ul>${list.map(m=>`<li><strong>${m.title}</strong><p>상황: ${m.q}</p><p>이유: ${m.why}</p></li>`).join("")}</ul>
+  <div class="row">${[...new Set(list.map(m=>m.k))].map(k=>`<button class="btn" data-k="${k}">도감에서 ${STROKES[k].name} 보기</button>`).join("")}</div></section>`:"";}
+function reviewLinks(){$$("[data-k]").forEach(b=>b.onclick=()=>guide(b.dataset.k));}
+
+/* 도전 난이도 제한 시간 */
+const LIMIT=30;
+const TIMER=`<div class="clock"><div class="timer" role="img" aria-label="제한 시간 ${LIMIT}초"><i></i></div><b id="sec">${LIMIT}초</b></div>`;
+function countdown(end){
+  clearInterval(tick);const t1=performance.now()+LIMIT*1000,bar=$(".timer i"),sec=$("#sec");
+  const run=()=>{const left=Math.max(0,t1-performance.now());bar.style.transform=`scaleX(${left/LIMIT/1000})`;sec.textContent=Math.ceil(left/1000)+"초";if(!left){clearInterval(tick);end();}};
+  run();tick=setInterval(run,100);
+}
+function ready(title,text,go){
+  show(`<div class="bar"><h1>${title}</h1><button class="btn" data-home>홈으로</button></div><section class="paper ready"><h2>준비됐나요?</h2><p>${text}</p><button class="btn main" id="go">시작</button></section>`);
+  $("#go").onclick=go;
+}
+
+/* ---------- 3. 복식 전술 ---------- */
+function tacticStart(){
+  const all=TACTIC[level];
+  newGame(level==="basic"?[all[0],...shuffle(all.slice(1))]:all);
+  if(level==="basic")return tacticAsk();
+  ready("복식 전술 게임 · 도전","3번 이어지는 랠리가 3개다. 앞뒤로 설 때는 누가 앞이고 누가 뒤인지도 맞혀야 한다. 한 번에 30초씩 생각할 수 있다.",tacticAsk);
+}
+const formOf=p=>{const s=[p.A,p.B].sort().join();return s==="back,front"?"atk":s==="left,right"?"def":"mix";};
+function solve(q,from){
+  if(q.a==="def")return formOf(from)==="def"?{...from}:{...LR};
+  const other=q.who==="A"?"B":"A";
+  return{[q.who]:q.role,[other]:q.role==="front"?"back":"front"};
+}
+function tacticAsk(){
+  const g=game,q=g.list[g.i],from={...(q.start||g.pos)},pos={...from},timed=level==="hard";
+  if(q.start)g.rally=q.r;
+  const hx=SPOTS[from[q.who]][0],hy={front:262,mid:400,back:575}[q.at];
+  const high=q.s==="clear"||q.s==="lift";
+  const ty=high?24:q.s==="smash"?70:160, tx=hx<260?330:hx>260?190:300;
+  show(`<div class="bar"><h1>복식 전술 게임</h1>${scoreHTML()}<button class="btn" data-home>홈으로</button></div>
+  ${timed?TIMER:""}
+  <div class="board"><div class="top"><svg viewBox="0 0 520 620" aria-hidden="true">
+   <defs><marker id="ah" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#ffe14a"/></marker></defs>
+   <rect x="78" y="0" width="364" height="600" fill="#0e6b45"/><g id="zones"></g>
+   ${LINES}
+   <g fill="#ff9d5c" stroke="#06281b" stroke-width="4"><circle cx="170" cy="50" r="22"/><circle cx="350" cy="50" r="22"/></g>
+   <text x="260" y="128" text-anchor="middle" style="font-size:24px">상대 코트</text>
+   <g id="arrows" fill="none" stroke="#ffe14a" stroke-width="8"></g>
+   <path class="track" d="M${hx} ${hy}L${tx} ${ty}" stroke="#ffe14a" stroke-width="4" opacity=".7"/>${SHUTTLE}</svg>
+   ${Object.entries(SPOTS).map(([k,[x,y,n]])=>`<button class="spot" data-s="${k}" style="left:${x/5.2}%;top:${y/6.2}%">${n}</button>`).join("")}
+   ${["A","B"].map(p=>`<button class="tok" data-p="${p}">${p}</button>`).join("")}</div>
+  <div class="side"><p class="ask">${g.rally&&timed?`${g.rally}, ${g.i%3+1}번째 공. `:""}${q.q}</p>
+   <p id="how">이제 어디에 서야 할까? 선수를 누른 뒤 옮길 자리를 누른다. 지금 자리가 맞으면 바로 확인을 누른다.</p>
+   <div class="row" id="acts"><button class="btn main" id="check">확인</button><button class="btn" id="replay">공 다시 보기</button></div>
+   <div id="fb" aria-live="polite"></div></div></div>`);
+  let sel=null,open=true;
+  const paint=()=>{
+    $$(".tok").forEach(t=>{const [x,y,n]=SPOTS[pos[t.dataset.p]];t.style.left=x/5.2+"%";t.style.top=y/6.2+"%";
+      t.setAttribute("aria-pressed",sel===t.dataset.p);t.setAttribute("aria-label",`선수 ${t.dataset.p}, 현재 자리 ${n}`);t.disabled=!open;});
+    $$(".spot").forEach(s=>{const used=Object.values(pos).includes(s.dataset.s);s.disabled=!open||used;s.classList.toggle("open",!!sel&&!used);});};
+  $$(".tok").forEach(t=>t.onclick=()=>{sel=sel===t.dataset.p?null:t.dataset.p;paint();
+    if(open)$("#how").textContent=sel?`${sel} 선수를 어디로 옮길까? 노란 테두리 자리를 누른다.`:"옮길 선수를 누른다.";});
+  $$(".spot").forEach(s=>s.onclick=()=>{
+    if(!sel){$("#how").textContent="먼저 A나 B 선수를 누른다.";return;}
+    const p=sel;pos[p]=s.dataset.s;sel=null;paint();$(`[data-p=${p}]`).focus({preventScroll:true});
+    $("#how").textContent="다 옮겼으면 확인을 누른다.";});
+  const ball=()=>fly($(".track"),$(".shuttle"),STROKES[q.s].ms*.8,t=>1+(high?1.3:.1)*Math.sin(Math.PI*t));
+  $("#replay").onclick=ball;
+  const check=late=>{
+    if(!open)return;open=false;sel=null;clearInterval(tick);
+    const f=formOf(pos),fit=solve(q,from);
+    const roleOk=q.a==="def"||pos[q.who]===q.role;
+    const ok=!late&&f===q.a&&(level==="basic"||roleOk);
+    let note="";
+    if(late)note="다음에는 공이 뜨는지, 내려가는지부터 보자. ";
+    else if(!ok)note=f==="mix"?"지금 자리는 앞뒤도 좌우도 아니어서 빈 곳이 크게 생긴다. ":f===q.a?`대형은 맞지만 두 선수의 자리가 바뀌었다. `:"";
+    else if(!roleOk)note=`${q.who} 선수가 ${SPOTS[q.role][2]}쪽에 있으면 덜 움직여 더 빠르다. `;
+    const end=ok?{...pos}:fit;
+    mark(ok,{title:`${STROKES[q.s].name} → ${FORM[q.a]}`,q:q.q,why:q.why,k:q.s});
+    Object.assign(pos,end);g.pos={...end};paint();
+    const still=["A","B"].every(p=>from[p]===end[p]);
+    $("#arrows").innerHTML=["A","B"].map(p=>{const[a,b]=SPOTS[from[p]],[c,d]=SPOTS[end[p]],L=Math.hypot(c-a,d-b);
+      if(!L)return"";const k=(L-58)/L;return`<path d="M${a} ${b}L${a+(c-a)*k} ${b+(d-b)*k}" marker-end="url(#ah)"/>`;}).join("");
+    $("#zones").innerHTML=ZONES[q.a];
+    const nm=q.a==="def"?"수비 대형":"공격 대형";
+    $("#how").hidden=true;$("#check").hidden=true;
+    $("#fb").innerHTML=`<section class="paper why"><div><p class="verdict ${ok?"":"bad"}">${ok?`○ 정답! ${nm}`:`× ${late?"시간 종료":"오답"}. 정답은 ${nm}`}</p><p>${note}${q.why}</p><p><b>${still?"자리를 그대로 유지한다.":q.a==="def"?"앞뒤 → 좌우로 이동":"좌우 → 앞뒤로 이동"}</b></p></div><button class="btn main" id="next">${nextLabel()}</button></section>`;
+    $("#next").onclick=()=>{g.i++;g.i<g.list.length?tacticAsk():result();};
+    $("#next").focus({preventScroll:true});
+    $("#fb").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"});
+  };
+  $("#check").onclick=()=>check(false);
+  paint();ball();
+  if(timed)countdown(()=>check(true));
+}
+
+/* ---------- 4. 복식 11점 랠리 ---------- */
+/* 스트로크를 고르고, 친 뒤의 대형까지 맞혀야 랠리가 이어진다. of = 상대 대형: fb 앞뒤, lr 좌우 */
+const DY={deep:555,chance:430,low:262,net:240,flat:420};
+const OF={fb:[[260,140],[260,40]],lr:[[165,70],[355,70]]};
+const OFT={fb:"상대는 앞뒤로 서서 네트 앞을 지킨다.",lr:"상대는 좌우로 서서 네트 앞이 비었다."};
+const LIFTED=["clear","lift","long"];
+const at=k=>SPOTS[k].slice(0,2), other=p=>p==="A"?"B":"A";
+
+function dblGood(b,f){return{chance:["smash"],net:["push"],deep:["smash","drop"],flat:["drive"],low:f==="fb"?["lift"]:["hair"]}[b];}
+const DWHY={
+  smash:b=>b==="chance"?"높고 짧게 뜬 공은 복식에서 가장 좋은 득점 기회다.":"높은 공은 내려쳐서 공격권을 잡는다. 짧게 돌아오는 공은 앞의 파트너가 맡는다.",
+  drop:()=>"좌우로 선 상대의 빈 네트 앞을 노린다. 상대가 아래에서 받아 올리게 만들어 공격을 이어 간다.",
+  push:()=>"네트 앞에 뜬 공은 떨어지기 전에 두 상대 사이로 짧고 빠르게 밀어 넣는다.",
+  drive:()=>"띄우지 않고 낮고 빠르게 받아치면 상대에게 공격할 틈을 주지 않는다.",
+  lift:()=>"상대 앞 선수가 네트를 지키고 있다. 두 사람의 키를 넘겨 뒤로 깊이 올린다.",
+  hair:()=>"상대가 좌우로 서서 네트 앞이 비었다. 살짝 놓으면 상대가 올려 줄 수밖에 없다."
+};
+function dblJudge(b,f,s){
+  if(b==="serve")return judge(b,f,s);
+  if(dblGood(b,f).includes(s))return{g:"good",why:DWHY[s](b)};
+  if(b==="deep"&&s==="clear")return{g:"ok",why:"안전하지만 높이 올리면 공격권이 상대에게 넘어간다. 내려칠 수 있는 공은 내려치자."};
+  return judge(b,f==="fb"?"front":"back",s);
+}
+/* 친 뒤의 알맞은 대형. role = 공격 대형에서 친 선수가 맡을 자리 */
+function dblNeed(b,s){return LIFTED.includes(s)?{a:"def"}:{a:"atk",role:b==="deep"||b==="chance"?"back":b==="flat"?null:"front"};}
+function dblReply(s){
+  const r=Math.random();
+  if(LIFTED.includes(s))return r<.45?{s:"smash",b:"flat",f:"fb",t:"상대가 스매시했다. 공이 네트 높이로 빠르게 온다."}
+    :r<.8?{s:"drop",b:"low",f:"fb",t:"상대가 드롭으로 네트 앞에 떨어뜨렸다."}
+    :{s:"clear",b:"deep",f:"lr",t:"상대가 하이클리어로 뒤쪽 깊이 보냈다."};
+  if(s==="hair"||s==="short")return r<.6?{s:"lift",b:"deep",f:"lr",t:"상대가 언더클리어로 뒤쪽 깊이 올렸다."}
+    :r<.82?{s:"hair",b:"low",f:"fb",t:"상대가 헤어핀으로 짧게 놓았다."}
+    :{s:"hair",b:"net",f:"fb",t:"상대의 헤어핀이 네트 위로 살짝 떴다."};
+  if(s==="drive")return r<.45?{s:"drive",b:"flat",f:pick("fb","lr"),t:"상대도 드라이브로 빠르게 받아쳤다."}
+    :r<.8?{s:"block",b:"low",f:"lr",t:"상대가 힘을 빼 네트 앞에 짧게 막았다."}
+    :{s:"block",b:"net",f:"lr",t:"상대가 짧게 막은 공이 네트 위로 떴다."};
+  return r<.5?{s:"lift",b:"deep",f:"lr",t:"상대가 겨우 막아 뒤쪽 깊이 올렸다."}
+    :r<.8?{s:"block",b:"low",f:"lr",t:"상대가 네트 앞에 짧게 막았다."}
+    :{s:"drive",b:"flat",f:"lr",t:"상대가 막아 낸 공이 네트 높이로 빠르게 온다."};
+}
+
+function dblStart(){
+  if(level==="basic")return dblMatch();
+  ready("복식 11점 랠리 · 도전","공을 칠 때와 자리를 정할 때 각각 30초씩 생각할 수 있다. 상대 대형은 그림에서 직접 찾자. 공격 대형에서는 누가 앞이고 누가 뒤인지까지 맞혀야 한다.",dblMatch);
+}
+function dblMatch(){
+  M={dbl:true,me:0,op:0,rally:0,mine:true,shots:0,best:0,total:0,long:0,miss:[],P:{A:at("front"),B:at("back")},Q:OF.lr};
+  show(`<div class="bar"><h1>복식 11점 랠리</h1>${scoreBar()}<button class="btn" data-home>홈으로</button></div>
+  ${level==="hard"?TIMER:""}
+  <div class="board"><div class="top"><svg viewBox="0 0 520 620" role="img" aria-label="위에서 본 복식 코트. 아래쪽이 우리 팀 A와 B, 위쪽이 상대 팀">
+   <rect x="78" y="0" width="364" height="600" fill="#0e6b45"/><g id="zones"></g>${LINES}
+   <path class="track" stroke="#ffe14a" stroke-width="4" opacity=".7"/>
+   ${[0,1].map(i=>`<g id="q${i}"><circle r="23" fill="#ff9d5c" stroke="#06281b" stroke-width="4"/><text y="7" text-anchor="middle" style="fill:#06281b"></text></g>`).join("")}
+   ${["A","B"].map(p=>`<g id="p${p}"><circle r="28" fill="#fff" stroke="#06281b" stroke-width="4"/><text y="10" text-anchor="middle" style="fill:#06281b;font-size:28px">${p}</text></g>`).join("")}
+   ${SHUTTLE}<g id="tag"></g></svg></div>
+  <div class="side"><p class="ask say" id="say" aria-live="polite"></p><div class="choices"></div><div id="fb" aria-live="polite"></div></div></div>`);
+  dblServe();
+}
+function dblDraw(){
+  for(const p of ["A","B"]){$("#p"+p).setAttribute("transform",`translate(${M.P[p]})`);$(`#p${p} circle`).setAttribute("fill",M.who===p?"#ffe14a":"#fff");}
+  M.Q.forEach((q,i)=>$("#q"+i).setAttribute("transform",`translate(${q})`));
+}
+/* 셔틀콕이 나는 동안 네 선수를 함께 움직인다 */
+function dblFly(a,z,ms,high,P,Q,done){
+  const P0=M.P,Q0=M.Q,mv=(u,v,t)=>[mix(u[0],v[0],t),mix(u[1],v[1],t)];
+  P=P||P0;Q=Q||Q0;$("#tag").innerHTML="";
+  $(".track").setAttribute("d",`M${a}L${z}`);
+  fly($(".track"),$(".shuttle"),ms,t=>1+(high?1.2:.1)*Math.sin(Math.PI*t),()=>{M.P=P;M.Q=Q;M.ball=z;dblDraw();done();},1,
+    t=>{M.P={A:mv(P0.A,P.A,t),B:mv(P0.B,P.B,t)};M.Q=Q0.map((q,i)=>mv(q,Q[i],t));dblDraw();});
+}
+const dblSpots=f=>({A:at(f.A),B:at(f.B)});
+function dblServe(){
+  const first=level==="basic"&&M.rally===0;
+  M.rally++;M.shots=0;M.flow=0;M.goal=first?1:(level==="basic"?2:pick(2,3))+(M.mine?1:0);
+  $("#fb").innerHTML="";$("#tag").innerHTML="";$("#zones").innerHTML="";board();
+  const lead=(M.rally-1>>1)%2?"B":"A";
+  M.form={[lead]:"front",[other(lead)]:"back"};M.P=dblSpots(M.form);
+  if(M.mine){
+    M.who=lead;M.b="serve";M.f=first?"back":pick("front","back");M.t=`우리 팀 서브 차례다. ${lead} 선수가 서브한다.`;
+    M.Q=M.f==="front"?[[310,108],[200,40]]:[[310,38],[200,95]];M.ball=[230,330];M.P[lead]=[225,365];
+    $("#q0 text").textContent="받";dblDraw();
+    $(".shuttle").setAttribute("transform",`translate(${M.ball}) rotate(-75)`);
+    return dblTurn();
+  }
+  M.who=null;M.Q=[[230,112],[260,38]];$("#q0 text").textContent="";dblDraw();
+  buttons(ORDER,dblShot);lock(true);
+  const r=pick({b:"deep",f:"lr",t:"상대가 롱서브를 뒤쪽 깊이 보냈다."},{b:"low",f:"fb",t:"상대가 숏서브를 낮고 정확하게 넣었다."},{b:"low",f:"fb",t:"상대가 숏서브를 낮고 정확하게 넣었다."},{b:"net",f:"fb",t:"상대의 숏서브가 네트 위로 떴다."},{b:"chance",f:"lr",t:"상대의 롱서브가 짧아 가운데에 높이 떴다."});
+  r.s=r.f==="lr"?"clear":"serve";
+  $("#say").textContent=`랠리 ${M.rally}. 상대가 서브한다. 숏서브일까, 롱서브일까?`;
+  M.ball=[240,100];dblIncoming(r,r.b==="low"?335:r.b==="net"?322:0);
+}
+/* 상대가 친 공이 우리 코트로 온다 */
+function dblIncoming(r,y){
+  const def=formOf(M.form)==="def",front=r.b==="low"||r.b==="net";
+  const who=def?pick("A","B"):["A","B"].find(p=>M.form[p]===(front?"front":"back"));
+  const x=def?at(M.form[who])[0]:pick(170,350),z=[x,y||DY[r.b]];
+  M.b=r.b;M.f=r.f;M.t=r.t;M.who=who;$("#say").textContent=r.t;
+  const P=dblSpots(M.form);P[who]=[x+(x<260?-32:32),z[1]+26];
+  const high=["clear","lift","weak"].includes(r.s);
+  dblFly(M.ball,z,high?1400:{smash:550,drive:700}[r.s]||950,high,P,OF[r.f],dblTurn);
+}
+function dblTurn(){
+  const sv=M.b==="serve",[x,y]=M.ball;
+  buttons(sv?SERVES:ORDER,dblShot);M.open=true;dblDraw();
+  $("#say").textContent=`${M.t} ${level==="basic"?(sv?SERVET[M.f].replace("상대가","받는 상대가"):OFT[M.f])+" ":""}${sv?"어떤 서브를 넣을까?":`${M.who} 선수, 무엇으로 칠까?`}`;
+  if(!sv)$("#tag").innerHTML=`<text x="${x}" y="${y-26}" text-anchor="middle" style="fill:#ffe14a;font-size:24px;paint-order:stroke;stroke:#06281b;stroke-width:6px">${BALL[M.b][2]}</text>`;
+  $(".track").setAttribute("d","");
+  if(document.activeElement===document.body)$(".choices .card").focus({preventScroll:true});
+  if(level==="hard")countdown(()=>dblShot(null));
+}
+const dblQ=()=>`${M.t} ${M.b==="serve"?SERVET[M.f]:OFT[M.f]}`;
+function dblShot(s){
+  if(!M.open)return;clearInterval(tick);lock(true);
+  const {b,f}=M,best=b==="serve"?[bestOf(b,f)]:dblGood(b,f),names=best.map(k=>STROKES[k].name).join(" 또는 ");
+  M.shots++;M.total++;M.long=Math.max(M.long,M.shots);
+  const bw=b==="serve"?BESTWHY.serve(f):DWHY[best[0]](b);
+  const miss={title:`${s?STROKES[s].name:"시간 종료"} → ${names}`,q:dblQ(),why:bw,k:best[0],better:names};
+  if(!s)return finish(false,"시간 종료","30초 안에 치지 못했다.",miss);
+  const j=dblJudge(b,f,s),mine=$(`.choices [data-k=${s}]`),st=STROKES[s],[x,y]=M.ball;
+  if(j.g==="bad"){
+    best.forEach(k=>{const e=$(`.choices [data-k=${k}]`);e.classList.add("right");e.textContent="○ "+STROKES[k].name;});
+    mine.classList.add("wrong");mine.textContent="× "+st.name;$("#say").textContent=`${st.name}! …`;
+    const lose=()=>finish(false,`${st.name}, 아쉬운 선택`,j.why,miss);
+    if(j.fail==="net")return dblFly(M.ball,[mix(x,260,.3),208],700,false,null,null,lose);
+    return dblFly(M.ball,[260,150],900,b!=="serve",null,[[260,125],[260,40]],()=>dblFly(M.ball,[x<260?380:140,490],450,false,null,null,lose));
+  }
+  const good=j.g==="good";M.good=good;M.s=s;if(good)M.best++;
+  mine.classList.add("right");mine.textContent=(good?"○ ":"△ ")+st.name;
+  M.note=`<p class="verdict ${good?"":"soso"}">${good?"○":"△"} ${st.name}${good?", 좋은 선택!":", 랠리는 이어진다"}</p><p>${j.why}</p>`;
+  $("#say").textContent=`${st.name}!`;$("#fb").innerHTML=`<section class="paper why"><div>${M.note}</div></section>`;
+  const tx=x<260?330:x>260?190:300,z=[tx,LIFTED.includes(s)?22:s==="drop"||s==="hair"||s==="short"?160:90],high=LIFTED.includes(s);
+  const win=good&&(b==="chance"||b==="net"&&M.flow+1>=M.goal);
+  if(win){M.flow=Math.min(M.goal,M.flow+1);return dblFly(M.ball,z,550,false,null,null,()=>finish(true,`${st.name} 득점!`,j.why));}
+  /* 드라이브는 대형을 바꾸지 않고 바로 이어 간다 */
+  if(s==="drive"){
+    if(good)M.flow++;board();$("#fb section div").insertAdjacentHTML("beforeend","<p><b>드라이브는 낮고 빠르게 오가는 공이라 지금 대형을 유지한다.</b></p>");
+    return dblFly(M.ball,z,650,false,dblSpots(M.form),null,dblNext);
+  }
+  const Q=high?OF.fb:s==="hair"||s==="drop"||s==="short"?[[z[0],118],[z[0]>260?170:350,60]]:OF.lr;
+  dblFly(M.ball,z,high?1400:st.ms*.7,high,null,Q,dblAsk);
+}
+function dblAsk(){
+  $("#say").textContent=`${STROKES[M.s].name}! 이제 두 선수는 어디에 설까?`;
+  const c=$(".choices");c.classList.remove("serve");c.classList.add("form");
+  c.innerHTML='<button class="card" data-f="AB">앞뒤로 서기: A 앞, B 뒤</button><button class="card" data-f="BA">앞뒤로 서기: B 앞, A 뒤</button><button class="card" data-f="def">좌우로 나눠 서기</button>';
+  $$(".choices .card").forEach(b=>b.onclick=()=>dblForm(b.dataset.f));
+  M.open=true;
+  $(".choices .card").focus({preventScroll:true});
+  if(level==="hard")countdown(()=>dblForm(null));
+}
+function dblForm(k){
+  if(!M.open)return;M.open=false;clearInterval(tick);M.total++;
+  const {b,s,who}=M,n=dblNeed(b,s),name=STROKES[s].name;
+  $$(".choices .card").forEach(e=>e.disabled=true);
+  const lefty=M.P.A[0]<=M.P.B[0]?"A":"B";
+  const f=k==="AB"?{A:"front",B:"back"}:k==="BA"?{A:"back",B:"front"}:{[lefty]:"left",[other(lefty)]:"right"};
+  const roleOk=!n.role||f[who]===n.role, fit=k&&formOf(f)===n.a, roleText=n.role?`${who} ${SPOTS[n.role][2]}, ${other(who)} ${n.role==="front"?"뒤":"앞"}`:"앞뒤로 서기";
+  const why=n.a==="def"?`${josa(name,"으로","로")} 높이 올렸으니 상대가 내려칠 수 있다. 좌우로 나눠 서서 코트를 반씩 지킨다.`
+    :`${josa(name,"으로","로")} 낮게 넘겨 공격을 잡았다. 앞뒤로 서서 한 명은 네트 앞을, 한 명은 뒤에서 올라올 공을 맡는다.`+(n.role?` 친 ${who} 선수가 ${SPOTS[n.role][2]}을 맡으면 가장 덜 움직인다.`:"");
+  const better=n.a==="def"?"좌우로 서는 수비 대형":`앞뒤로 서는 공격 대형(${roleText})`;
+  const miss={title:`${name} 뒤 → ${n.a==="def"?"수비 대형":"공격 대형"}`,q:`${who} 선수가 ${josa(name,"을","를")} 쳤다.`,why,k:s,better};
+  if(!k)return finish(false,"시간 종료","30초 안에 자리를 정하지 못했다.",miss);
+  const mine=$(`[data-f=${k}]`);
+  if(!fit||!roleOk&&level==="hard"){
+    mine.classList.add("wrong");mine.textContent="× "+mine.textContent;
+    const hole=n.a==="def"?[110,440]:[260,262],bad=!fit?(n.a==="def"?"앞뒤로 서 있어 양옆이 비었다. 상대가 옆 공간으로 내려쳤다.":"좌우로 서 있어 네트 앞이 비었다. 상대가 짧게 놓아 득점했다."):"두 선수가 자리를 맞바꾸느라 늦었다. 상대가 그 틈을 노렸다.";
+    M.form=f;
+    return dblFly(M.ball,M.ball,500,false,dblSpots(f),null,()=>dblFly(M.ball,hole,600,false,null,null,()=>finish(false,"대형을 잘못 잡았다",bad,miss)));
+  }
+  mine.classList.add("right");mine.textContent=(roleOk?"○ ":"△ ")+mine.textContent;
+  if(roleOk){M.best++;if(M.good)M.flow++;}
+  M.form=f;board();dblZones(n.a);
+  $("#fb").innerHTML=`<section class="paper why"><div>${M.note}<p class="verdict ${roleOk?"":"soso"}">${roleOk?"○":"△"} ${n.a==="def"?"수비 대형":"공격 대형"}</p><p>${roleOk?"":"대형은 맞지만 두 선수가 자리를 맞바꾸느라 늦다. "}${why}</p></div></section>`;
+  $("#say").textContent="자리를 잡았다. 상대의 공을 보자.";
+  dblFly(M.ball,M.ball,700,false,dblSpots(f),null,dblNext);
+}
+function dblZones(a){$("#zones").innerHTML=a==="def"?ZONES.def:ZONES.atk;}
+function dblNext(){
+  const c=$(".choices");c.classList.remove("form");buttons(ORDER,dblShot);lock(true);
+  const r=M.good&&M.flow>=M.goal?(M.rally>1&&Math.random()<.5?{s:"block",b:"net",f:"fb",t:"상대가 밀렸다! 공이 네트 위로 떴다."}:{s:"weak",b:"chance",f:"lr",t:"상대가 밀렸다! 공이 짧고 높게 떴다."}):dblReply(M.s);
+  $("#q0 text").textContent="";$("#zones").innerHTML="";
+  dblIncoming(r);
+}
+
+/* ---------- 결과 ---------- */
+function result(){
+  const g=game,n=g.list.length,r=g.right/n;
+  const msg=r===1?"모두 맞혔다! 완벽한 경기였다.":r>=.7?"좋은 판단이다. 틀린 상황만 다시 보면 된다.":r>=.4?"감을 잡고 있다. 아래 내용을 복습하고 다시 도전하자.":"괜찮다. 도감을 먼저 보고 오면 훨씬 쉬워진다.";
+  show(`<h1>복식 전술 결과 · ${levelName()}</h1>
+  <p class="big">${g.score}<small>점</small></p><p class="sum">${n}문제 중 ${g.right}문제 정답. ${msg}</p>
+  <div class="row"><button class="btn main" id="retry">다시 하기</button><button class="btn" data-home>홈으로</button></div>
+  ${reviewHTML("복습할 내용",g.miss)}`);
+  $("#retry").onclick=tacticStart;reviewLinks();
+}
+home();
+</script>
+</body>
+</html>
